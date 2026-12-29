@@ -22,7 +22,7 @@ jobs:
             const answer = (issue.body || '').split(/^### /m)
               .find(part => part.startsWith('Device codename'));
             if (!answer) return;
-            const codename = answer.slice('Device codename'.length).trim().toLowerCase();
+            let codename = answer.slice('Device codename'.length).trim();
 
             const say = body => github.rest.issues.createComment({ ...target, body });
             const label = async (name, color) => {
@@ -33,11 +33,16 @@ jobs:
             };
 
             let device = null;
-            if (/^[a-z0-9_-]{1,40}$/.test(codename)) {
-              const res = await fetch(
-                `https://raw.githubusercontent.com/Synkaeon/OTA/cnb/devices/${codename}.json`);
-              if (res.ok) device = (await res.json()).response?.[0] ?? null;
-              else if (res.status !== 404) throw new Error(`OTA answered ${res.status}`);
+            const { data: files } = await github.rest.repos.getContent({
+              owner: 'Synkaeon', repo: 'OTA', path: 'devices', ref: 'cnb' });
+            // Codenames keep their own case, like S666LN, but people don't.
+            const file = files.find(
+              f => f.name.toLowerCase() === `${codename}.json`.toLowerCase());
+            if (file) {
+              codename = file.name.slice(0, -'.json'.length);
+              const res = await fetch(file.download_url);
+              if (!res.ok) throw new Error(`OTA answered ${res.status}`);
+              device = (await res.json()).response?.[0] ?? null;
             }
 
             if (!device) {
