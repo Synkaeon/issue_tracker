@@ -1,0 +1,64 @@
+name: Label the device
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+            const target = { owner, repo, issue_number: issue.number };
+            if (issue.labels.some(l => l.name.startsWith('device:'))) return;
+
+            const answer = (issue.body || '').split(/^### /m)
+              .find(part => part.startsWith('Device codename'));
+            if (!answer) return;
+            const codename = answer.slice('Device codename'.length).trim().toLowerCase();
+
+            const say = body => github.rest.issues.createComment({ ...target, body });
+            const label = async (name, color) => {
+              await github.rest.issues.createLabel({ owner, repo, name, color }).catch(e => {
+                if (e.status !== 422) throw e;
+              });
+              await github.rest.issues.addLabels({ ...target, labels: [name] });
+            };
+
+            let device = null;
+            if (/^[a-z0-9_-]{1,40}$/.test(codename)) {
+              const res = await fetch(
+                `https://raw.githubusercontent.com/Synkaeon/OTA/cnb/devices/${codename}.json`);
+              if (res.ok) device = (await res.json()).response?.[0] ?? null;
+              else if (res.status !== 404) throw new Error(`OTA answered ${res.status}`);
+            }
+
+            if (!device) {
+              await label('unknown device', 'D93F0B');
+              if (context.payload.action === 'opened') {
+                await say('That codename isn\'t on the [list of official devices]' +
+                  '(https://github.com/Synkaeon/OTA/tree/cnb/devices). If it\'s a typo, edit the ' +
+                  'issue. Unofficial builds aren\'t supported here.');
+              }
+              return;
+            }
+
+            await label(`device: ${codename}`, '7C6EF5');
+            if (issue.labels.some(l => l.name === 'unknown device')) {
+              await github.rest.issues.removeLabel({ ...target, name: 'unknown device' });
+            }
+
+            const user = device.github;
+            if (!user) return;
+            const canAssign = await github.rest.issues
+              .checkUserCanBeAssigned({ owner, repo, assignee: user })
+              .then(() => true, () => false);
+            if (canAssign) await github.rest.issues.addAssignees({ ...target, assignees: [user] });
+            else await say(`Maintainer: @${user}`);

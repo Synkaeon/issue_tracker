@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest something for Synkaeon
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: feature
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Does another ROM have it?
+      description: Link the ROM, commit or screenshots.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched and nobody asked for this yet
+          required: true

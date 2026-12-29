@@ -1,0 +1,96 @@
+name: Bug report
+description: Something in Synkaeon is broken
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues](https://github.com/Synkaeon/issue_tracker/issues?q=is%3Aissue) first, and keep it to one bug per issue. How to get logs is in the [README](https://github.com/Synkaeon/issue_tracker#getting-logs).
+  - type: input
+    id: codename
+    attributes:
+      label: Device codename
+      description: Only the codename. It's in the name of the zip you flashed.
+      placeholder: marble
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Synkaeon version and build date
+      placeholder: 1.0, 2026-12-28
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens?
+      description: And what should happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often?
+      options:
+        - Every time
+        - Sometimes
+        - Only once
+    validations:
+      required: true
+  - type: dropdown
+    id: started
+    attributes:
+      label: Did it work before?
+      options:
+        - Yes, on an older Synkaeon build
+        - No, never on Synkaeon
+        - I don't know
+    validations:
+      required: true
+  - type: dropdown
+    id: mods
+    attributes:
+      label: Root and kernel
+      options:
+        - Not rooted, stock kernel
+        - Rooted, no modules
+        - Rooted, with modules
+        - Custom kernel
+    validations:
+      required: true
+  - type: input
+    id: style
+    attributes:
+      label: Quick Settings style and Liquid Glass look
+      description: Only for bugs in the shade, Quick Settings or blur.
+      placeholder: Remix, Liquid Glass on
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Drag the file in here. Needed for crashes and things that stop working. Issues are public, so check it for private details first.
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or video
+      description: Drag files in here.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send
+      options:
+        - label: I'm on an official build, and it's the latest one for my device
+          required: true
+        - label: I searched and didn't find this bug
+          required: true
